@@ -1,34 +1,19 @@
 # Letterboxd Language Switcher
 
-Switch the title, tagline, synopsis, and genres on any Letterboxd film page to another language — powered by TMDB, **no API key required**.
-
-Available as both a userscript (Tampermonkey/Violentmonkey) and a browser extension (Chrome/Firefox).
-
----
-
-## Features
-
-- Per-film language list loaded dynamically from TMDB (only languages that actually have a translation are shown)
-- Switches title, tagline, synopsis, and genres in-place
-- One-click restore to the original Letterboxd content
-- Handles TMDB's AWS WAF gracefully: if blocked, opens TMDB in a new tab and offers a one-click Retry
-
----
+Switch the title, tagline, synopsis, and genres on any Letterboxd film page to another language — no account or API key needed.
 
 ## Installation
 
-### Userscript (recommended)
+### Userscript — easiest option (Chrome, Firefox, Safari, Edge)
 
-1. Install [Tampermonkey](https://www.tampermonkey.net/) (Chrome/Firefox/Safari/Edge) or [Violentmonkey](https://violentmonkey.github.io/).
-2. Open [`letterboxd-lang.user.js`](letterboxd-lang.user.js) and click **Raw**, then confirm installation in the dialog.
+1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+2. Open [`letterboxd-lang.user.js`](letterboxd-lang.user.js), click **Raw**, and confirm the install.
 
 ### Browser Extension
 
-> Requires Chrome 88+ or Firefox 109+.
+**Chrome**
 
-**Chrome / Chromium**
-
-1. Go to `chrome://extensions`, enable **Developer mode**.
+1. Go to `chrome://extensions` and enable **Developer mode**.
 2. Click **Load unpacked** and select the `extension/` folder.
 
 **Firefox**
@@ -36,48 +21,16 @@ Available as both a userscript (Tampermonkey/Violentmonkey) and a browser extens
 1. Go to `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on** and select `extension/manifest.json`.
 
-For a permanent install on Firefox, the extension would need to be signed via [AMO](https://addons.mozilla.org/). For personal use, set `xpinstall.signatures.required` to `false` in `about:config`, or use [Firefox Developer Edition / Nightly](https://www.mozilla.org/firefox/developer/).
-
----
+> Firefox temporary add-ons are removed on restart. For a permanent install you'd need a signed build or Firefox Developer/Nightly with signature checks disabled.
 
 ## Usage
 
-1. Navigate to any film page on Letterboxd (e.g. `letterboxd.com/film/paris-texas/`).
+1. Open any film page on Letterboxd.
 2. Click the **🌐 Language** button in the bottom-right corner.
-3. Select a language from the dropdown — the page updates instantly.
-4. Select **↩ Original (Letterboxd)** to restore the original content.
+3. Pick a language — the page updates instantly.
+4. Choose **↩ Original (Letterboxd)** to go back.
 
----
-
-## How it works
-
-TMDB does not require an API key to read film data — it serves fully-rendered HTML pages per language. The script:
-
-1. Reads the TMDB movie ID from Letterboxd's `data-tmdb-id` body attribute.
-2. Fetches the TMDB movie page to extract an internal `media_id`.
-3. Fetches the `/translation-popup` endpoint to get the list of available translations for that specific film.
-4. On language selection, fetches the TMDB movie page with the chosen `?language=` parameter and parses title, tagline, synopsis, and genres from the HTML.
-
-No accounts, tokens, or API keys are needed.
-
-### WAF note
-
-TMDB uses AWS WAF. Requests are made with your browser's existing TMDB cookies (including `aws-waf-token`), so they are treated as normal browser traffic. If you have never visited TMDB before, the first request may be blocked — the script will open TMDB in a new tab so the WAF token can be set, then let you retry.
-
----
-
-## File structure
-
-```
-letterboxd-lang/
-├── letterboxd-lang.user.js   # Userscript (Tampermonkey / Violentmonkey)
-└── extension/
-    ├── manifest.json          # MV3 manifest (Chrome + Firefox)
-    ├── background.js          # Service worker — proxies cross-origin fetch
-    └── content.js             # Content script — UI + DOM manipulation
-```
-
----
+> If TMDB hasn't been visited recently in your browser, the first request may be blocked. The script will open TMDB in a new tab — wait for it to load, then hit **↻ Retry**.
 
 ## License
 
